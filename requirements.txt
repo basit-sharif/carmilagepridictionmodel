@@ -1,0 +1,9 @@
+# Runtime dependencies for the model API (Render installs these).
+# scikit-learn MUST match the version used to train model/model.joblib.
+fastapi==0.165.1
+uvicorn==0.55.0
+pydantic==2.14.4
+scikit-learn==1.9.0
+pandas==2.3.1
+numpy==2.3.1
+joblib==1.5.3

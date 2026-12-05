@@ -1,0 +1,4 @@
+# Extra packages for running the training notebook locally
+-r requirements.txt
+matplotlib
+jupyter

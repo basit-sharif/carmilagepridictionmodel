@@ -1,0 +1,32 @@
+{
+  "target": "mpg",
+  "numeric_features": [
+    "cylinders",
+    "displacement",
+    "horsepower",
+    "weight",
+    "acceleration",
+    "model_year"
+  ],
+  "categorical_features": [
+    "origin"
+  ],
+  "origin_values": [
+    "europe",
+    "japan",
+    "usa"
+  ],
+  "sklearn_version": "1.9.0",
+  "n_rows": 398,
+  "train_metrics": {
+    "mae": 2.6046,
+    "rmse": 3.3697,
+    "r2": 0.8189
+  },
+  "test_metrics": {
+    "mae": 2.2882,
+    "rmse": 2.8877,
+    "r2": 0.8449
+  },
+  "cv_r2_mean": 0.8145
+}
