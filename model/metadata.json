@@ -1,5 +1,14 @@
 {
   "target": "mpg",
+  "feature_order": [
+    "cylinders",
+    "displacement",
+    "horsepower",
+    "weight",
+    "acceleration",
+    "model_year",
+    "origin"
+  ],
   "numeric_features": [
     "cylinders",
     "displacement",

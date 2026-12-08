@@ -1,7 +1,7 @@
-# Car MPG Predictor: Model API on Render
+# Car MPG Predictor
 
-A linear regression model (scikit-learn) trained on the **Auto MPG** dataset (398 rows) and served
-as a JSON API on Render. The frontend is hosted separately (Vercel) and calls this API.
+A linear regression model (scikit-learn) trained on the **Auto MPG** dataset (398 rows).
+It predicts a car's fuel efficiency (mpg).
 
 | File | Purpose |
 |---|---|
@@ -11,7 +11,6 @@ as a JSON API on Render. The frontend is hosted separately (Vercel) and calls th
 | `model/metadata.json` | Feature list, metrics, sklearn version |
 | `app.py` | FastAPI app that loads the model and serves predictions |
 | `requirements.txt` | Runtime dependencies (installed by Render) |
-| `render.yaml` | Render deployment config |
 
 **Preprocessing:** drop the `name` identifier, impute missing `horsepower` with the median,
 standardize numeric features, one-hot encode `origin`. Everything runs inside a scikit-learn
@@ -29,16 +28,18 @@ jupyter notebook linear_regression_mpg.ipynb   # (optional) retrain; rewrites mo
 uvicorn app:app --reload                       # http://localhost:8000/docs
 ```
 
-## Deploy on Render
+## Deploy on Render (free plan)
 
-1. Push this folder to a GitHub (or GitLab) repo.
-2. On [render.com](https://render.com): **New → Blueprint**, then pick the repo (Render reads `render.yaml`).
-   *Or* use **New → Web Service** and set these values yourself:
-   - Runtime: **Python 3**
+1. Push this folder to GitHub.
+2. On [render.com](https://render.com): **New → Web Service**, then pick the repo. Use these settings:
+   - Language: **Python 3**, Branch: `main`, Root Directory: *(empty)*
    - Build command: `pip install -r requirements.txt`
    - Start command: `uvicorn app:app --host 0.0.0.0 --port $PORT`
-   - Environment variables: `PYTHON_VERSION` = `3.13.0`, `ALLOWED_ORIGINS` = `https://your-app.vercel.app`
-3. Your API URL is `https://<your-service>.onrender.com`. Interactive docs are at `/docs`.
+   - Instance type: **Free**
+   - Environment variables: `PYTHON_VERSION` = `3.12.8`, `ALLOWED_ORIGINS` = `https://your-app.vercel.app` (or `*`)
+   - Advanced → Health Check Path: `/health`
+3. Render may ask for a card to verify your account. It places a temporary $1 hold and doesn't charge you.
+4. Your API URL is `https://<your-service>.onrender.com`. Interactive docs are at `/docs`.
 
 > The free plan sleeps after inactivity, so the first request may take about 30–60 s.
 > Show a loading state in the frontend.

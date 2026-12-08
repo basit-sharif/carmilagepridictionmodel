@@ -5,6 +5,8 @@ Endpoints
   GET  /health   -> {"status": "ok"}
   POST /predict  -> {"predicted_mpg": float}
 Interactive docs at /docs.
+
+Runs on Vercel (zero-config FastAPI) or locally with: uvicorn app:app --reload
 """
 
 import json
@@ -12,7 +14,7 @@ import os
 from typing import Literal
 
 import joblib
-import pandas as pd
+import numpy as np
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -22,10 +24,12 @@ model = joblib.load(os.path.join(BASE_DIR, "model", "model.joblib"))
 with open(os.path.join(BASE_DIR, "model", "metadata.json")) as f:
     metadata = json.load(f)
 
+FEATURE_ORDER = metadata["feature_order"]
+
 app = FastAPI(title="Car MPG Predictor", version="1.0")
 
-# Allow the Vercel frontend to call this API from the browser.
-# Set ALLOWED_ORIGINS on Render, e.g. "https://your-app.vercel.app" (comma-separated for several).
+# Allow the frontend to call this API from the browser.
+# Set ALLOWED_ORIGINS, e.g. "https://your-app.vercel.app" (comma-separated for several).
 origins = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
@@ -49,7 +53,7 @@ class CarFeatures(BaseModel):
 def info():
     return {
         "model": "LinearRegression (Auto MPG)",
-        "features": metadata["numeric_features"] + metadata["categorical_features"],
+        "features": FEATURE_ORDER,
         "origin_values": metadata["origin_values"],
         "test_metrics": metadata["test_metrics"],
     }
@@ -62,5 +66,6 @@ def health():
 
 @app.post("/predict")
 def predict(car: CarFeatures):
-    X = pd.DataFrame([car.model_dump()])
+    values = car.model_dump()
+    X = np.array([[values[name] for name in FEATURE_ORDER]], dtype=object)
     return {"predicted_mpg": round(float(model.predict(X)[0]), 2)}
